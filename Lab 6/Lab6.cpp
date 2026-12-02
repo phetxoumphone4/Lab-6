@@ -4,6 +4,7 @@ Computer Science Fall 2026
 December 1, 2026
 *****/
 
+
 #include <iostream>
 #include <fstream>
 #include <iomanip>
@@ -11,131 +12,107 @@ December 1, 2026
 
 using namespace std;
 
-// Function Prototypes
-void processFile();
-void processLine(ifstream& inFile);
-int convertDigit(int decimal, char digit);
-void displayResult(string binary, int decimal, bool badDigit);
+// Function prototypes
+
+// Pre: The output stream is ready.
+// Post: The binary and decimal column headings are displayed.
+void displayHeadings();
+
+// Pre: BinaryIn.dat is open and ready to be read.
+// Post: All binary numbers in the file have been processed and their results have been displayed.
+void processFile(ifstream& inFile);
+
+// Pre: The input file is open, digit contains the first character of the line, and numeric totals fit in an int.
+// Post: The binary number is converted to decimal, leading zeros are removed, and badDigit indicates whether invalid input was found.
+void readBinary(ifstream& inFile, char& digit,
+    string& binary, int& decimal, bool& badDigit);
+
+// Pre: badDigit indicates whether the input is invalid. If false, binary and decimal contain valid results.
+// Post: The binary number and decimal equivalent are displayed, or "Bad digit on input" is displayed.
+void displayResults(string binary, int decimal, bool badDigit);
+
 
 int main()
 {
-    processFile();
-
-    return 0;
-}
-
-// Preconditions:
-// 1. BinaryIn.dat must exist.
-// 2. The file must contain binary numbers.
-//
-// Postconditions:
-// 1. All input lines are processed.
-// 2. The input file is closed.
-
-void processFile()
-{
     ifstream inFile;
-
     inFile.open("BinaryIn.dat");
 
     if (!inFile)
     {
         cout << "Error opening file." << endl;
-        return;
+        return 1;
     }
 
-    cout << left << setw(20) << "Binary Number"
-        << "Decimal Equivalent" << endl;
-
-    processLine(inFile);
-
+    displayHeadings();
+    processFile(inFile);
     inFile.close();
+    return 0;
 }
 
-// Preconditions:
-// 1. The input file must be open.
-// 2. The file contains one number per line.
-//
-// Postconditions:
-// 1. Each line is checked and processed.
-// 2. Valid results or error messages are displayed.
+void displayHeadings()
+{
+    cout << setw(20) << "Binary Number"
+        << setw(22) << "Decimal Equivalent" << endl;
+}
 
-void processLine(ifstream& inFile)
+void processFile(ifstream& inFile)
 {
     char digit;
-    int decimal;
     string binary;
+    int decimal;
     bool badDigit;
-    bool started;
-    bool spaceAfterDigit;
 
     inFile.get(digit);
-
     while (inFile)
     {
-        decimal = 0;
-        binary = "";
-        badDigit = false;
-        started = false;
-        spaceAfterDigit = false;
-
-        while (inFile && digit != '\n')
-        {
-            if (digit == ' ' || digit == '\t')
-            {
-                if (started)
-                    spaceAfterDigit = true;
-            }
-            else if (digit == '0' || digit == '1')
-            {
-                started = true;
-
-                if (spaceAfterDigit)
-                    badDigit = true;
-
-                if (!badDigit)
-                {
-                    decimal = convertDigit(decimal, digit);
-                    binary = binary + digit;
-                }
-            }
-            else
-                badDigit = true;
-
-            inFile.get(digit);
-        }
-
-        displayResult(binary, decimal, badDigit || !started);
-
+        readBinary(inFile, digit, binary, decimal, badDigit);
+        displayResults(binary, decimal, badDigit);
         inFile.get(digit);
     }
 }
 
-int convertDigit(int decimal, char digit)
+void readBinary(ifstream& inFile, char& digit,
+    string& binary, int& decimal, bool& badDigit)
 {
-    decimal = decimal * 2 + (digit - '0');
+    bool started = false;
+    binary = "";
+    decimal = 0;
+    badDigit = false;
 
-    return decimal;
+    while (inFile && digit != '\n')
+    {
+        if (digit == '0' || digit == '1')
+        {
+            started = true;
+            if (!badDigit)
+            {
+                if (digit == '1')
+                    decimal = decimal * 2 + 1;
+                else
+                    decimal = decimal * 2 + 0;
+
+                if (digit == '1' || binary != "")
+                    binary = binary + digit;
+            }
+        }
+        else if (digit != ' ' || started)
+        {
+            badDigit = true;
+        }
+        inFile.get(digit);
+    }
+
+    if (!started)
+        badDigit = true;
+    if (binary == "")
+        binary = "0";
 }
 
-// Preconditions:
-// 1. The binary string and decimal value are provided.
-// 2. badDigit indicates whether the input is invalid.
-//
-// Postconditions:
-// 1. Valid input is displayed in two columns.
-// 2. Invalid input displays an error message.
-
-void displayResult(string binary, int decimal, bool badDigit)
+void displayResults(string binary, int decimal, bool badDigit)
 {
     if (badDigit)
-    {
         cout << "Bad digit on input" << endl;
-    }
     else
-    {
-        cout << left << setw(20) << binary
-            << decimal << endl;
-    }
+        cout << setw(20) << binary
+        << setw(22) << decimal << endl;
 }
-
