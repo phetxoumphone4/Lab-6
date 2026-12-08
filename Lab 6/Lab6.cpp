@@ -94,14 +94,12 @@ void processLine(ifstream& inFile, char ch)
             // If the character is not a binary digit or a space, set the badDigit flag.
             badDigit = true;
         }
-		// Read the next character from the file.
         if (!inFile.get(ch))
             break;
     }
-    // If no binary digits were found, set the badDigit flag.
     if (!started)
         badDigit = true;
-    // If no binary digits were found, set the binary string to "0".
+   
     if (binary == "")
         binary = "0";
 
