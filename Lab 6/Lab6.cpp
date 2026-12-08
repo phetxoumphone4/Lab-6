@@ -18,7 +18,7 @@ using namespace std;
 void processFile(ifstream& inFile);
 
 // Precondition: The file is open and ch contains the first character.
-// Postcondition: The binary number is converted and displayed.
+// Postcondition: The binary number is converted.
 void processLine(ifstream& inFile, char ch);
 
 // Precondition: The values contain the results for one line.
@@ -41,7 +41,7 @@ int main()
     // Display the column headings.
     cout << setw(18) << "Binary Number"
         << setw(22) << "Decimal Equivalent" << endl;
-
+    
     processFile(inFile);
 
     inFile.close();
@@ -84,17 +84,17 @@ void processLine(ifstream& inFile, char ch)
 
                 if (ch == '1')
                     decimal++;
-
+                
                 binary += ch;
             }
         }
-        // If the character is a space, ignore it if we haven't started yet.
+		// If the character is a space ignore it unless a binary digit has already been found.
         else if (ch != ' ' || started)
         {
             // If the character is not a binary digit or a space, set the badDigit flag.
             badDigit = true;
         }
-
+		// Read the next character from the file.
         if (!inFile.get(ch))
             break;
     }
